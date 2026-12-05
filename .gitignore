@@ -1,0 +1,19 @@
+# Game-derived data and server runtime files
+data/
+oxide/
+carbon/
+RustDedicated_Data/
+RustClient_Data/
+Bundles/
+*.dll
+*.map.gz
+*.backup
+*.log
+*.zip
+*.tmp
+.env
+.env.*
+bin/
+obj/
+.vs/
+__pycache__/
