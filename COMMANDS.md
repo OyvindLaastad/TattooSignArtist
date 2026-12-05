@@ -23,7 +23,7 @@
 /tsil region remove <name>
 ```
 
-Personal access currently requires Rust admin status (see permissions). F1 alternative: `tattoosignartist.import <arguments>`.
+Personal access requires the use permission or the configured Rust admin exemption (see permissions). `debug`, `perf`, `cache`, `cache clear` and `region set/remove` additionally require the admin permission; personal `benchmark` and `region list` remain available to authorized users. F1 alternative: `tattoosignartist.import <arguments>`.
 
 ## Moderation
 
