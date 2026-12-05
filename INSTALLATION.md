@@ -11,4 +11,4 @@ Existing v0.5/v0.6 UV data can be retained. Back up your config and moderation d
 
 Direct image URLs must return supported image bytes over public HTTPS, not HTML. DNS preflight checks are best-effort; enforce network egress restrictions independently. Existing configuration values may override new defaults.
 
-No live compilation of v0.6.3 is confirmed. Test native application, target isolation, undo/redo, restart persistence, permissions and RCON before production deployment.
+No live compilation of v0.6.4 is confirmed. To enable ordinary player access, grant the use permission to the default group. Existing configs and model data remain compatible. Test native application, target isolation, undo/redo, restart persistence, permissions and RCON before production deployment.
