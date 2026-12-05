@@ -4,7 +4,7 @@
 
 Advanced tattoo importing, visual placement and moderation for Rust dedicated servers running Oxide.
 
-![Version](https://img.shields.io/badge/version-0.6.4-blue)
+![Version](https://img.shields.io/badge/version-0.7.0-blue)
 ![Platform](https://img.shields.io/badge/platform-Rust%20%2F%20Oxide-orange)
 ![Language](https://img.shields.io/badge/language-C%23-blue)
 ![Status](https://img.shields.io/badge/status-experimental-yellow)
@@ -12,6 +12,14 @@ Advanced tattoo importing, visual placement and moderation for Rust dedicated se
 ## Overview
 
 TattooSignArtist allows authorized players to import custom images and place them on their characters using an interactive visual body editor. Administrators can use the same editor to manage tattoos on other players, alongside a dedicated moderation dashboard.
+
+## Native 3D mode (experimental)
+
+Version 0.7.0 adds an opt-in handoff to Rust's native tattoo editor, which renders the actual in-game character on the artist's client. Enable `EnableNative3D` in the plugin configuration and reload. Use `/tsil native` for your own character, or `/tsil admin native <player>` for a nearby target (within 2.5 metres). A **Native 3D** button is also available in both plugin editors when enabled.
+
+The native editor and the existing custom PNG placement editor are **separate modes**. Apply the custom image in TattooSignArtist first, then open Native 3D to inspect the committed result or use Rust's native painting tools. Finish or discard the native session before reopening the custom editor. Pending custom previews and undo history are not transferred. Native 3D itself does not need the mesh-derived PNG/map files; the existing visual placement mode still needs them.
+
+Native remote sessions require the existing moderation permission; previous textures are backed up and session activity is audited. Permission loss or plugin unload requests a native close, which may save native pending edits (not a guaranteed discard). Native launch is disabled by default pending live testing. No Rust auth-level elevation is used.
 
 ## Features
 
@@ -244,7 +252,7 @@ Individual configuration overrides may change these defaults. Quality uses adapt
 
 ## Current limitations
 
-- v0.6.4 is experimental development source, not a verified production release. Static permission checks have been performed; live compilation and cross-player server testing remain outstanding.
+- v0.7.0 is experimental development source, not a verified production release. The native method signature and session behavior were inspected in the supplied server assembly; live compilation, native 3D launch, session closure and cross-player server testing remain outstanding. Arbitrary custom PNG previews inside the native editor are not implemented.
 - The visual editor needs the supplied local model previews and UV maps. Model selection is manual.
 - Drag-and-drop support remains experimental.
 - Backups preserve one previous tattoo state per player.
