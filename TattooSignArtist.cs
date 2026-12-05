@@ -15,7 +15,7 @@ using UnityEngine.Networking;
 
 namespace Oxide.Plugins
 {
-    [Info("TattooSignArtist", "Snus", "0.6.3")]
+    [Info("TattooSignArtist", "Snus", "0.6.4")]
     [Description("Native Rust tattoo importer with indexed visual placement, incremental CUI, worker PNG encoding and undo/redo.")]
     public class TattooSignArtist : RustPlugin
     {
@@ -74,6 +74,7 @@ namespace Oxide.Plugins
 
         private class Settings
         {
+            // False: Rust admins have a personal-use exemption. True: everyone needs use permission.
             public bool RequirePermissionForAdmins = false;
             public int MaxDownloadBytes = 12582912;
             public int MaxImageDimension = 4096;
@@ -575,7 +576,7 @@ namespace Oxide.Plugins
 
         private bool Allowed(BasePlayer p)
         {
-            return !stopping && p != null && p.IsConnected && !ImportBanned(p.userID) && !RemoteLocked(p.userID) && p.IsAdmin && (!settings.RequirePermissionForAdmins || permission.UserHasPermission(p.UserIDString, Perm));
+            return !stopping && p != null && p.IsConnected && !ImportBanned(p.userID) && !RemoteLocked(p.userID) && (permission.UserHasPermission(p.UserIDString, Perm) || (p.IsAdmin && !settings.RequirePermissionForAdmins));
         }
 
         private bool Ready(BasePlayer p)
@@ -596,7 +597,7 @@ namespace Oxide.Plugins
         private void ConsoleImport(ConsoleSystem.Arg arg)
         {
             BasePlayer p = arg.Player();
-            if (p == null) { Puts("Run from an in-game admin's F1 console; for moderation use tattoosignartist.admin."); return; }
+            if (p == null) { Puts("Run from an authorized player's F1 console; for moderation use tattoosignartist.admin."); return; }
             var args = new string[arg.Args?.Length ?? 0];
             for (int i = 0; i < args.Length; i++)
                 args[i] = arg.GetString(i, string.Empty);
@@ -609,17 +610,18 @@ namespace Oxide.Plugins
             { var adminArgs = new string[args.Length-1]; Array.Copy(args,1,adminArgs,0,adminArgs.Length); HandleAdmin(p, adminArgs); return; }
             if (!Allowed(p))
             {
-                if(p!=null)SendReply(p,RemoteLocked(p.userID)?"Your tattoo is being edited by a moderator. Personal imports are temporarily locked.":"TattooSignArtist: personal imports require in-game admin access and no import ban.");
+                if(p!=null)SendReply(p,RemoteLocked(p.userID)?"Your tattoo is being edited by a moderator. Personal imports are temporarily locked.":ImportBanned(p.userID)?"TattooSignArtist: personal imports are restricted.":"TattooSignArtist: personal imports require tattoosignartist.use or the configured Rust admin exemption.");
                 return;
             }
             string mode = args == null || args.Length == 0 ? "help" : args[0].ToLowerInvariant();
             if (mode == "perf" || mode == "cache" || mode == "benchmark") { PerformanceCommand(p,args); return; }
+            if (mode == "debug" && !CanModerate(p)) { SendReply(p, "Server diagnostics require "+AdminPerm+"."); return; }
             if (mode == "gui" || mode == "editor") { OpenEditor(p); return; }
             if (mode == "region") { ConfigureRegion(p, args); return; }
             if (mode == "help")
             {
                 SendReply(p,
-                    "TattooSignArtist 0.6.3\n" +
+                    "TattooSignArtist 0.6.4\n" +
                     "/tsil gui | /tsil region list | /tsil admin help\n" +
                     "/tsil head <image URL> [fit|stretch|crop] [transparent|#RRGGBB]\n" +
                     "/tsil body <image URL> [fit|stretch|crop] [transparent|#RRGGBB]\n" +
@@ -632,7 +634,7 @@ namespace Oxide.Plugins
             }
             if (mode == "status" || mode == "debug")
             {
-                SendReply(p, "v0.6.3; resize=" + settings.ResizeMode + "; background=" + settings.BackgroundColor + "; auto-resize=" + settings.AutoResizeImages + "; active imports: " + jobs.Count + "/" + settings.MaxConcurrentImports + "; yours: " + jobs.ContainsKey(p.userID) + "; head CRC: " + p.tattooHeadCrc + "; body CRC: " + p.tattooBodyCrc);
+                SendReply(p, "v0.6.4; resize=" + settings.ResizeMode + "; background=" + settings.BackgroundColor + "; auto-resize=" + settings.AutoResizeImages + "; active imports: " + jobs.Count + "/" + settings.MaxConcurrentImports + "; yours: " + jobs.ContainsKey(p.userID) + "; head CRC: " + p.tattooHeadCrc + "; body CRC: " + p.tattooBodyCrc);
                 if (mode == "debug")
                     Puts("Native API: " + typeof(BasePlayer).Assembly.FullName + "; player=" + p.UserIDString + "; head CRC=" + p.tattooHeadCrc + "; body CRC=" + p.tattooBodyCrc + "; tattoo editor=" + p.HasTattooArtist());
                 return;
@@ -1317,6 +1319,7 @@ namespace Oxide.Plugins
                 foreach (var pair in settings.Regions) if (ValidRegion(pair.Value)) { var r = pair.Value; msg += "\n" + pair.Key + " " + r.Texture + " " + r.Side + " " + r.X + " " + r.Y + " " + r.Width + " " + r.Height; }
                 SendReply(p, msg); return;
             }
+            if (!CanModerate(p)) { SendReply(p, "Changing shared UV regions requires "+AdminPerm+"."); return; }
             if (a.Length == 3 && a[1] == "remove" && SafeName(a[2])) { settings.Regions.Remove(a[2]); Config.WriteObject(settings,true); SendReply(p,"Region removed."); return; }
             int x,y,w,h;
             if (a.Length != 9 || a[1] != "set" || !SafeName(a[2]) || !int.TryParse(a[5],out x) || !int.TryParse(a[6],out y) || !int.TryParse(a[7],out w) || !int.TryParse(a[8],out h))
@@ -1514,8 +1517,9 @@ namespace Oxide.Plugins
         }
         private void PerformanceCommand(BasePlayer p,string[] args)
         {
-            if(args[0]=="cache"&&args.Length==2&&args[1]=="clear"){modelCache.Clear();SendReply(p,"Cache cleared; open editors retain their maps until closed.");return;}
-            if(args[0]=="benchmark")
+            if(!args[0].Equals("benchmark",StringComparison.OrdinalIgnoreCase)&&!CanModerate(p)){SendReply(p,"Server performance diagnostics and cache management require "+AdminPerm+".");return;}
+            if(args[0].Equals("cache",StringComparison.OrdinalIgnoreCase)&&args.Length==2&&args[1].Equals("clear",StringComparison.OrdinalIgnoreCase)){modelCache.Clear();SendReply(p,"Cache cleared; open editors retain their maps until closed.");return;}
+            if(args[0].Equals("benchmark",StringComparison.OrdinalIgnoreCase))
             {
                 Editor ed;if(!editors.TryGetValue(p.userID,out ed)||ed.Visual==null||ed.VX<0){SendReply(p,"Open the visual editor and select a position first. Benchmark reports actual indexed candidate counts, not simulated FPS.");return;}
                 double half=36.0*ed.Scale/100*(Math.Abs(Math.Cos(ed.Rotation*Math.PI/180))+Math.Abs(Math.Sin(ed.Rotation*Math.PI/180)));
