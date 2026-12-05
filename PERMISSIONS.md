@@ -2,18 +2,28 @@
 
 | Permission | Purpose |
 | --- | --- |
-| `tattoosignartist.use` | Personal import permission when RequirePermissionForAdmins is enabled |
-| `tattoosignartist.admin` | Explicit moderation access, including remote visual editing |
+| `tattoosignartist.use` | Personal tattoo importing and visual editor for ordinary players and administrators |
+| `tattoosignartist.admin` | Moderation, remote editing, shared UV region changes, global performance diagnostics and cache management |
 
-**Important:** In 0.6.3, the personal import gate still requires `BasePlayer.IsAdmin`. Granting use to a non-admin does not bypass that check. By default Rust admins do not need use; set `RequirePermissionForAdmins` to true to require it. In-game moderation requires the separate admin permission, including for Rust admins. Server console/RCON can use moderation commands.
+Since 0.6.4, personal imports no longer require Rust admin status. Import bans and remote editing locks still apply. The user must be connected; tattoo modification additionally requires a ready player entity.
+
+## Rust administrator exemption
+
+- `RequirePermissionForAdmins: false` (default): Rust admins may use the personal editor without the use permission.
+- `RequirePermissionForAdmins: true`: Rust admins must also have the use permission.
+- Moderation always requires the separate admin permission in-game, regardless of Rust auth level. Server console/RCON can use moderation commands.
+- The admin permission alone does not grant personal use when neither the use permission nor the Rust admin exemption applies.
+
+## Grant access
 
 ```text
-oxide.grant user <SteamID64> tattoosignartist.use
-oxide.grant user <SteamID64> tattoosignartist.admin
+oxide.grant group default tattoosignartist.use
 oxide.grant group admin tattoosignartist.use
 oxide.grant group admin tattoosignartist.admin
+oxide.grant user <SteamID64> tattoosignartist.use
+oxide.grant user <SteamID64> tattoosignartist.admin
 oxide.revoke user <SteamID64> tattoosignartist.admin
 oxide.show user <SteamID64>
 ```
 
-Never grant the admin permission to the default group. Import bans and remote locks apply only to TattooSignArtist.
+Never grant the admin permission to the default group. Players with personal access may list UV presets and benchmark their own editor, but cannot change shared presets, clear server caches or access global diagnostics without admin permission. Import bans and remote locks affect TattooSignArtist only.
