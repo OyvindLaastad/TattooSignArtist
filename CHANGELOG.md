@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0 — Experimental Native 3D Session Mode
+- Opt-in native Rust character editor launch from commands and both plugin GUIs.
+- Personal and nearby remote session support using the native target/artist API.
+- Existing permission gates, plugin-session conflict checks, remote pre-edit backups and audit records.
+- Session tracking and native close requests on permission loss or unload.
+- Existing visual custom PNG editor retained; live arbitrary custom PNG previews inside native 3D are not implemented.
+- Native API inspected in supplied assembly; compilation and live compatibility testing pending.
+
 ## 0.6.4 — Permission Fix
 - Allow non-admin players with `tattoosignartist.use` to import and edit their own tattoos.
 - Retain configurable Rust admin exemption, moderation permission checks, import bans and target locks.
