@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.4 — Permission Fix
+- Allow non-admin players with `tattoosignartist.use` to import and edit their own tattoos.
+- Retain configurable Rust admin exemption, moderation permission checks, import bans and target locks.
+- Restrict global diagnostics, shared UV region changes and cache management to moderators.
+- Update user-facing permission messages.
+- Static permission-logic checks completed; live compilation and server testing pending.
+
 ## 0.6.3 — Remote Visual Editor
 - Reuse visual/UV editor for selected moderation target.
 - Target-specific previews, apply, undo/redo and editing locks.
