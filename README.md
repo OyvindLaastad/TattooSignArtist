@@ -2,7 +2,7 @@
 
 **Made by Snus** — advanced tattoo importing, visual placement and moderation for Rust dedicated servers running Oxide.
 
-Current development version: **0.6.3** (experimental).
+Current development version: **0.6.4** (experimental).
 
 ## Features
 
@@ -21,6 +21,6 @@ The mesh-derived preview PNGs and compressed UV maps are **not included** in thi
 
 ## Status
 
-Development source, not a verified production release. Compilation and live cross-player GUI testing of 0.6.3 remain outstanding. Personal imports currently require Rust admin status; the use permission alone does not grant ordinary players access. Moderation bans and locks apply to this plugin only, not Rust's native editor. Model selection is manual.
+Development source, not a verified production release. Compilation and live cross-player GUI testing of 0.6.4 remain outstanding. Personal imports are available to ordinary players with `tattoosignartist.use`; Rust admins retain a configurable exemption. Moderation and shared server management require the separate admin permission. Moderation bans and locks apply to this plugin only, not Rust's native editor. Model selection is manual.
 
 See [CHANGELOG.md](CHANGELOG.md). No open-source license has been selected.
