@@ -28,6 +28,10 @@ oxide.show user <SteamID64>
 
 Never grant the admin permission to the default group. Players with personal access may list UV presets and benchmark their own editor, but cannot change shared presets, clear server caches or access global diagnostics without admin permission. Import bans and remote locks affect TattooSignArtist only.
 
-## Native 3D (0.7.0)
+## Creative Studio (0.8.0)
+
+The personal-use and separate moderation permission gates are unchanged. Draft and layer controls belong to the personal editor; remote editing, archived backups and restore require the existing moderation permission. Confirmation in the moderation GUI is enabled by default and does not replace permission checks.
+
+## Native 3D (introduced in 0.7.0)
 
 When explicitly enabled in configuration, personal native launch uses the existing personal-use gate (including bans), and remote launch uses the explicit moderation permission. No Rust admin auth elevation is performed. Existing plugin imports are locked during managed native sessions. Rust's own independently opened tattoo sessions are not governed by the plugin. Revocation requests a native session close, which may commit pending native changes; it is not guaranteed to discard them.
