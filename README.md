@@ -77,17 +77,18 @@ Native remote sessions require the existing moderation permission; previous text
 ## Installation
 
 1. Install Oxide on a compatible Rust dedicated server.
-2. Copy `TattooSignArtist.cs` to `oxide/plugins/`.
-3. Copy the eight locally generated model preview PNGs and eight corresponding compressed UV maps into `oxide/data/TattooSignArtist/`.
-4. Reload the plugin:
+2. [Download the complete repository ZIP](https://github.com/Snus-dev/TattooSignArtist/archive/refs/heads/main.zip) and extract it.
+3. Copy `TattooSignArtist.cs` into your server's `oxide/plugins/` directory.
+4. Copy the contents of the included [`data/TattooSignArtist/`](data/TattooSignArtist/) directory into your server's `oxide/data/TattooSignArtist/` directory. Keep all 16 files together; do not extract the `.map.gz` files.
+5. Reload the plugin:
 
    ```text
    oxide.reload TattooSignArtist
    ```
 
-5. Configure permissions and test the editors on a staging server.
+6. Configure permissions and test the editors on a staging server.
 
-**Required model data:** The generated PNGs and UV maps have not yet been uploaded to this repository. Reuse your existing compatible data files. Do not redistribute game-derived assets without checking applicable rights and terms.
+**Required model data is included:** The repository contains all eight mannequin preview PNGs and eight matching compressed UV projection maps for the male and female front, back and side views. No separate model-data download is required. Existing compatible assets can be reused. Merge the included files into the server's data directory without deleting existing drafts, moderation backups or logs.
 
 See [INSTALLATION.md](INSTALLATION.md) for further details.
 
@@ -286,7 +287,7 @@ Individual configuration overrides may change these defaults. Adaptive placement
 ## Current limitations
 
 - v0.8.0 has maintainer-reported live server testing. This is not independent certification or a load benchmark. The separate native 3D mode remains experimental and disabled by default. Arbitrary custom PNG previews inside that native editor are not implemented.
-- The visual editor needs the supplied local model previews and UV maps. Model selection is manual.
+- The visual editor requires the 16 included model previews and UV maps to be installed in the server's data directory. Model selection is manual.
 - Drag-and-drop support remains experimental.
 - Layers remain individually editable before Apply, and head/body designs are handled separately. After Apply the native texture is flattened.
 - Original 320 × 512 projection maps are retained; zoom improves placement rather than increasing actual map detail.
