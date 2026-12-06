@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.0 — Creative Studio (server-tested)
+- Redesigned standalone mannequin editor with a larger viewport, zoom-aware placement, numeric transforms, fine/coarse controls and mirroring.
+- Editable uncommitted layers, view switching with preserved placement, explicit persistent drafts and CRC-checked recovery.
+- Adaptive alpha-aware placement sampling independent of performance profile; lossless native-size textures retained.
+- Download progress and cancellation, previous source preservation on failed replacement, queued Apply and unsaved-design warnings.
+- Moderation search and filters, confirmation prompts, bounded timestamped backups and archive restore.
+- Configurable editor limits, idle timeout, layer/source budgets and backup retention.
+- Original UV assets remain compatible; no unified native overlay. Separate v0.7.0 native mode remains optional and experimental.
+- Maintainer reports successful live server testing. Exact tested C# source published without modification; independent benchmarking remains outstanding.
+
 ## 0.7.0 — Experimental Native 3D Session Mode
 - Opt-in native Rust character editor launch from commands and both plugin GUIs.
 - Personal and nearby remote session support using the native target/artist API.
