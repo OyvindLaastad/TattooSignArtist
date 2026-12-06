@@ -4,10 +4,10 @@
 
 Advanced tattoo importing, visual placement and moderation for Rust dedicated servers running Oxide.
 
-![Version](https://img.shields.io/badge/version-0.7.0-blue)
+![Version](https://img.shields.io/badge/version-0.8.0-blue)
 ![Platform](https://img.shields.io/badge/platform-Rust%20%2F%20Oxide-orange)
 ![Language](https://img.shields.io/badge/language-C%23-blue)
-![Status](https://img.shields.io/badge/status-experimental-yellow)
+![Status](https://img.shields.io/badge/status-server%20tested-brightgreen)
 
 ## Charity dedication
 
@@ -23,9 +23,23 @@ Thank you to the organisers, creators, players and everyone who supports the cau
 
 TattooSignArtist allows authorized players to import custom images and place them on their characters using an interactive visual body editor. Administrators can use the same editor to manage tattoos on other players, alongside a dedicated moderation dashboard.
 
+## Creative Studio — v0.8.0
+
+The Creative Studio build has been tested on a live Rust server by the maintainer. This release uses the original standalone mannequin editor; the experimental unified native 3D overlay is not included.
+
+- Larger character viewport, 100–400% zoom, zoom-aware body picking and drag placement.
+- Precise numeric transforms, fine/coarse steps, horizontal and vertical mirroring.
+- Editable staged design layers, including preservation of placements when switching views.
+- Explicit local draft saving and recovery with texture CRC validation.
+- Download progress, cancellation, failed-import source preservation and queued Apply.
+- Moderator player search, online/sleeping filters, destructive-action confirmations and timestamped backup history.
+- Profile-independent adaptive placement sampling, retaining lossless native-resolution PNG output.
+
+Use `/tsil gui` to open Creative Studio. Existing model data remains compatible.
+
 ## Native 3D mode (experimental)
 
-Version 0.7.0 adds an opt-in handoff to Rust's native tattoo editor, which renders the actual in-game character on the artist's client. Enable `EnableNative3D` in the plugin configuration and reload. Use `/tsil native` for your own character, or `/tsil admin native <player>` for a nearby target (within 2.5 metres). A **Native 3D** button is also available in both plugin editors when enabled.
+Introduced in v0.7.0, the separate native mode provides an opt-in handoff to Rust's native tattoo editor, which renders the actual in-game character on the artist's client. Enable `EnableNative3D` in the plugin configuration and reload. Use `/tsil native` for your own character, or `/tsil admin native <player>` for a nearby target (within 2.5 metres). A **Native 3D** button is also available in both plugin editors when enabled.
 
 The native editor and the existing custom PNG placement editor are **separate modes**. Apply the custom image in TattooSignArtist first, then open Native 3D to inspect the committed result or use Rust's native painting tools. Finish or discard the native session before reopening the custom editor. Pending custom previews and undo history are not transferred. Native 3D itself does not need the mesh-derived PNG/map files; the existing visual placement mode still needs them.
 
@@ -48,7 +62,7 @@ Native remote sessions require the existing moderation permission; previous text
 - Dedicated moderation dashboard and remote visual editor.
 - Target online and sleeping players by username, unique partial username or SteamID64.
 - Inspect, apply, clear and restore player tattoos.
-- Persistent previous-state backups, import bans and administrative audit logs.
+- Persistent previous-state backups, bounded timestamped backup archives, import bans and administrative audit logs.
 - Protection against conflicting plugin editor sessions and outdated previews.
 - Private command replies and target notifications.
 - Server console/RCON moderation commands.
@@ -161,7 +175,8 @@ Example:
 | `/tsil admin clear <player> head` | Clear head tattoos. |
 | `/tsil admin clear <player> body` | Clear body tattoos. |
 | `/tsil admin clear <player> both` | Clear all tattoos. |
-| `/tsil admin restore <player>` | Restore the previous backed-up tattoo state. |
+| `/tsil admin restore <player> [backup-id]` | Restore the previous backed-up tattoo state or a named archive. |
+| `/tsil admin backups <player>` | List available backup archives. |
 | `/tsil admin ban <player>` | Prevent personal importing through this plugin. |
 | `/tsil admin unban <player>` | Remove the import ban. |
 | `/tsil admin cancel <player>` | Cancel pending imports and close target editing sessions. |
@@ -194,7 +209,8 @@ tattoosignartist.admin inspect <player>
 tattoosignartist.admin clear <player> head
 tattoosignartist.admin clear <player> body
 tattoosignartist.admin clear <player> both
-tattoosignartist.admin restore <player>
+tattoosignartist.admin restore <player> [backup-id]
+tattoosignartist.admin backups <player>
 tattoosignartist.admin ban <player>
 tattoosignartist.admin unban <player>
 tattoosignartist.admin cancel <player>
@@ -240,6 +256,13 @@ oxide/
 | `MaxConcurrentImports` | Limits concurrent imports. |
 | `CooldownSeconds` | Personal import cooldown. |
 | `EnableDragPlacement` | Enable experimental drag placement. |
+| `MaxOpenEditors` | Maximum simultaneous editors (default 8). |
+| `EditorIdleMinutes` | Editor inactivity timeout (default 20). |
+| `MaxDraftLayers` | Kept layer limit (default 4). |
+| `MaxEditorSourceMiB` | Source memory budget per editor (default 24 MiB). |
+| `MaxModerationBackups` | Archived backups per player (default 5). |
+| `ConfirmModerationActions` | Confirm destructive dashboard actions (default true). |
+| `EnableNative3D` | Separate experimental native editor (default false). |
 
 ### Performance profiles
 
@@ -249,7 +272,7 @@ oxide/
 | Balanced | 250 ms | 2 | 64 MiB | 5 |
 | Quality | 150 ms | 2 | 128 MiB | 10 |
 
-Individual configuration overrides may change these defaults. Quality uses adaptive supersampling. The full-resolution native tattoo output is retained.
+Individual configuration overrides may change these defaults. Adaptive placement sampling is independent of the performance profile, with up to 16 samples per projected pixel. The preview and final export share staged pixels; native output dimensions remain unchanged.
 
 ## Moderation and security
 
@@ -258,14 +281,16 @@ Individual configuration overrides may change these defaults. Quality uses adapt
 - Plugin replies are private; affected players may receive moderation notifications. Server logs or other plugins may still record commands, and applied tattoos are visible to other players.
 - Permission checks, target locks and CRC checks protect against conflicting or stale operations.
 - Public HTTPS downloads are subject to configured limits and best-effort address checks. Enforce independent server network egress restrictions.
-- Keep moderation backups, audit logs, player information and server runtime configuration private.
+- Keep moderation backups, drafts (which contain source image data), audit logs, player information and server runtime configuration private.
 
 ## Current limitations
 
-- v0.7.0 is experimental development source, not a verified production release. The native method signature and session behavior were inspected in the supplied server assembly; live compilation, native 3D launch, session closure and cross-player server testing remain outstanding. Arbitrary custom PNG previews inside the native editor are not implemented.
+- v0.8.0 has maintainer-reported live server testing. This is not independent certification or a load benchmark. The separate native 3D mode remains experimental and disabled by default. Arbitrary custom PNG previews inside that native editor are not implemented.
 - The visual editor needs the supplied local model previews and UV maps. Model selection is manual.
 - Drag-and-drop support remains experimental.
-- Backups preserve one previous tattoo state per player.
+- Layers remain individually editable before Apply, and head/body designs are handled separately. After Apply the native texture is flattened.
+- Original 320 × 512 projection maps are retained; zoom improves placement rather than increasing actual map detail.
+- Drafts are saved explicitly, not automatically, and are refused when base CRCs have changed.
 - Import bans and temporary editor locks affect TattooSignArtist only, not the native Rust tattoo editor or other plugins.
 - No open-source license has been selected.
 
