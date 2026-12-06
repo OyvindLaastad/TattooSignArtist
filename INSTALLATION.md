@@ -1,13 +1,44 @@
 # Installation
 
 1. Use a compatible Rust dedicated server with Oxide installed.
-2. Copy `TattooSignArtist.cs` to `oxide/plugins/`.
-3. For visual body placement, copy your existing locally generated model previews and UV maps into `oxide/data/TattooSignArtist/`. Eight view pairs are expected: male/female, each with front, back, side-a and side-b, each as `.png` and `.map.gz`. These are deliberately excluded from Git.
-4. Reload with `oxide.reload TattooSignArtist`.
-5. Grant permissions as described in [PERMISSIONS.md](PERMISSIONS.md).
-6. Test `/tsil debug`, `/tsil gui` and `/tsil admin gui` on a staging server.
+2. [Download the complete repository ZIP](https://github.com/Snus-dev/TattooSignArtist/archive/refs/heads/main.zip) and extract it.
+3. Copy `TattooSignArtist.cs` to your server's `oxide/plugins/` directory.
+4. Copy all 16 files from the repository's [`data/TattooSignArtist/`](data/TattooSignArtist/) directory into your server's `oxide/data/TattooSignArtist/` directory. Create the destination directory if necessary. Keep `.map.gz` files compressed and merge into any existing directory without deleting runtime data.
+5. Reload with `oxide.reload TattooSignArtist`.
+6. Grant permissions as described in [PERMISSIONS.md](PERMISSIONS.md).
+7. Test `/tsil debug`, `/tsil gui` and `/tsil admin gui` on a staging server.
 
-Existing v0.5/v0.6 UV data can be retained. Back up your config and moderation data before upgrading. The plugin creates moderation storage under `oxide/data/TattooSignArtist/moderation/`; keep backups, bans and logs private.
+## Required editor assets
+
+All 16 required editor files are included in the repository. No separate download is needed.
+
+| View | Preview | UV projection map |
+| --- | --- | --- |
+| male front | `male-front.png` | `male-front.map.gz` |
+| male back | `male-back.png` | `male-back.map.gz` |
+| male side-a | `male-side-a.png` | `male-side-a.map.gz` |
+| male side-b | `male-side-b.png` | `male-side-b.map.gz` |
+| female front | `female-front.png` | `female-front.map.gz` |
+| female back | `female-back.png` | `female-back.map.gz` |
+| female side-a | `female-side-a.png` | `female-side-a.map.gz` |
+| female side-b | `female-side-b.png` | `female-side-b.map.gz` |
+
+The installed structure must be:
+
+```text
+oxide/
+├── plugins/
+│   └── TattooSignArtist.cs
+└── data/
+    └── TattooSignArtist/
+        ├── male-front.png
+        ├── male-front.map.gz
+        └── ... (remaining seven view pairs)
+```
+
+If visual assets are unavailable, check that all files are in this exact directory, with their original filenames, and that no extra nested `data` or `TattooSignArtist` directory was created.
+
+Existing compatible v0.5/v0.6 UV data can be retained, or refreshed using the included assets. Back up your config and moderation data before upgrading. The plugin creates moderation storage under `oxide/data/TattooSignArtist/moderation/`; keep backups, bans and logs private.
 
 Direct image URLs must return supported image bytes over public HTTPS, not HTML. DNS preflight checks are best-effort; enforce network egress restrictions independently. Existing configuration values may override new defaults.
 
