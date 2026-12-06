@@ -1,4 +1,6 @@
 # Game-derived data and server runtime files
+data/
+!/data/
 /data/*
 oxide/
 carbon/
