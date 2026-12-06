@@ -1,5 +1,5 @@
 # Game-derived data and server runtime files
-data/
+/data/*
 oxide/
 carbon/
 RustDedicated_Data/
@@ -17,3 +17,23 @@ bin/
 obj/
 .vs/
 __pycache__/
+
+# Only the generated editor assets; never include player or server runtime data.
+!/data/TattooSignArtist/
+/data/TattooSignArtist/*
+!/data/TattooSignArtist/female-back.png
+!/data/TattooSignArtist/female-back.map.gz
+!/data/TattooSignArtist/female-front.png
+!/data/TattooSignArtist/female-front.map.gz
+!/data/TattooSignArtist/female-side-a.png
+!/data/TattooSignArtist/female-side-a.map.gz
+!/data/TattooSignArtist/female-side-b.png
+!/data/TattooSignArtist/female-side-b.map.gz
+!/data/TattooSignArtist/male-back.png
+!/data/TattooSignArtist/male-back.map.gz
+!/data/TattooSignArtist/male-front.png
+!/data/TattooSignArtist/male-front.map.gz
+!/data/TattooSignArtist/male-side-a.png
+!/data/TattooSignArtist/male-side-a.map.gz
+!/data/TattooSignArtist/male-side-b.png
+!/data/TattooSignArtist/male-side-b.map.gz
