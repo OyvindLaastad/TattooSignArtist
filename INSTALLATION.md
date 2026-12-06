@@ -11,7 +11,11 @@ Existing v0.5/v0.6 UV data can be retained. Back up your config and moderation d
 
 Direct image URLs must return supported image bytes over public HTTPS, not HTML. DNS preflight checks are best-effort; enforce network egress restrictions independently. Existing configuration values may override new defaults.
 
-No live compilation of v0.7.0 is confirmed. To enable ordinary player access, grant the use permission to the default group. Existing configs and model data remain compatible. Test native application, target isolation, undo/redo, restart persistence, permissions and RCON before production deployment.
+The maintainer reports successful live server testing of v0.8.0 Creative Studio. Test compatibility with your own deployed Rust/Oxide build before broad deployment. To enable ordinary player access, grant the use permission to the default group. Existing configs and model data remain compatible. Test native application, target isolation, undo/redo, restart persistence, permissions and RCON before production deployment.
+
+## Upgrading to Creative Studio v0.8.0
+
+Replace only the C# plugin if compatible model data is already installed. Existing configuration is migrated; review the new editor, source-memory, layer and backup limits. Keep draft data and moderation history private and include them in server backups. `EnableNative3D` defaults to false; Creative Studio does not need native mode.
 
 ## Experimental native 3D
 
